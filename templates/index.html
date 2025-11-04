@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <title>Resume Classification App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Simple inline style for loader animation */
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 9999;
+        }
+
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Resume Classification App</h1>
+
+        <!-- Updated Form -->
+        <form id="resumeForm" action="/predict" method="POST" enctype="multipart/form-data" onsubmit="showLoader()">
+            <label><b>Option 1:</b> Paste Resume Text</label><br>
+            <textarea 
+                name="resume_text" 
+                rows="8" 
+                cols="80" 
+                placeholder="Paste resume text here..."></textarea>
+
+            <br><br>
+            <label><b>Option 2:</b> Upload Resume (PDF or Image)</label><br>
+            <input type="file" name="resume_file" accept=".pdf,.png,.jpg,.jpeg" />
+
+            <br><br>
+            <button type="submit">Predict Category</button>
+        </form>
+
+        <!-- Loader -->
+        <div id="loader" class="loader-container" style="display: none;">
+            <div class="spinner"></div>
+            <p>Analyzing your resume...</p>
+        </div>
+
+        {% if prediction_text %}
+            <h3>{{ prediction_text }}</h3>
+        {% endif %}
+
+        {% if top_labels %}
+            <h4>Top Predictions:</h4>
+            <ul>
+                {% for label, prob in top_labels %}
+                    <li>{{ label }} - {{ (prob*100)|round(2) }}%</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+
+    <script>
+    function showLoader() {
+        document.getElementById("loader").style.display = "flex";
+    }
+    </script>
+</body>
+</html>
